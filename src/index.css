@@ -2,39 +2,73 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* Admin-focused design system with professional blue-gray palette */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 220 15% 97%;
+    --foreground: 220 25% 12%;
+    
+    /* Professional admin colors */
+    --admin-primary: 210 88% 45%;
+    --admin-primary-dark: 210 88% 35%;
+    --admin-secondary: 220 13% 60%;
+    --admin-accent: 200 95% 55%;
+    --admin-success: 142 71% 45%;
+    --admin-warning: 45 93% 47%;
+    --admin-danger: 0 84% 60%;
+    
+    /* Neutral grays */
+    --gray-50: 220 15% 97%;
+    --gray-100: 220 13% 93%;
+    --gray-200: 220 13% 87%;
+    --gray-300: 220 13% 75%;
+    --gray-400: 220 13% 60%;
+    --gray-500: 220 13% 45%;
+    --gray-600: 220 25% 35%;
+    --gray-700: 220 25% 25%;
+    --gray-800: 220 25% 15%;
+    --gray-900: 220 25% 10%;
+    
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(var(--admin-primary)), hsl(var(--admin-accent)));
+    --gradient-surface: linear-gradient(180deg, hsl(var(--background)), hsl(var(--gray-50)));
+    --gradient-header: linear-gradient(135deg, hsl(var(--admin-primary)), hsl(var(--admin-primary-dark)));
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(var(--gray-900) / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(var(--gray-900) / 0.1), 0 2px 4px -2px hsl(var(--gray-900) / 0.1);
+    --shadow-lg: 0 10px 15px -3px hsl(var(--gray-900) / 0.1), 0 4px 6px -4px hsl(var(--gray-900) / 0.1);
+    --shadow-glow: 0 0 20px hsl(var(--admin-primary) / 0.3);
+    
+    /* Animations */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: all 0.15s ease-out;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 220 25% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 220 25% 12%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 210 88% 45%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 220 13% 93%;
+    --secondary-foreground: 220 25% 25%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 220 13% 93%;
+    --muted-foreground: 220 13% 45%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 200 95% 55%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 220 13% 87%;
+    --input: 220 13% 87%;
+    --ring: 210 88% 45%;
 
     --radius: 0.5rem;
 
@@ -100,6 +134,82 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  /* Admin UI Components */
+  .admin-card {
+    @apply bg-card border border-border rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200;
+  }
+  
+  .admin-header {
+    @apply bg-gradient-to-r from-primary to-accent text-primary-foreground;
+  }
+  
+  .admin-sidebar {
+    @apply bg-card border-r border-border;
+  }
+  
+  .status-badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  
+  .status-online {
+    @apply bg-green-100 text-green-800;
+  }
+  
+  .status-offline {
+    @apply bg-red-100 text-red-800;
+  }
+  
+  .status-pending {
+    @apply bg-yellow-100 text-yellow-800;
+  }
+  
+  /* Smooth animations */
+  .animate-slide-in {
+    animation: slideIn 0.3s ease-out;
+  }
+  
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+  }
+  
+  .animate-scale-in {
+    animation: scaleIn 0.2s ease-out;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
