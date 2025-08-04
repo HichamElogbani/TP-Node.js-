@@ -13,10 +13,9 @@ interface NavigationItem {
 
 const navigation: NavigationItem[] = [
   { name: "Dashboard", href: "/", icon: Monitor, current: true },
-  { name: "Servers", href: "/servers", icon: Server, current: false },
-  { name: "Updates", href: "/updates", icon: Calendar, current: false },
-  { name: "User Data", href: "/users", icon: Users, current: false },
-  { name: "Clients", href: "/clients", icon: FileText, current: false },
+  { name: "Server Management", href: "/servers", icon: Server, current: false },
+  { name: "Update Scheduling", href: "/updates", icon: Calendar, current: false },
+  { name: "User Data Management", href: "/users", icon: Users, current: false },
 ];
 
 export default function Layout() {

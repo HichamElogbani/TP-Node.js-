@@ -17,6 +17,7 @@ interface UserData {
   os: string;
   lastUpdate: string;
   groupName: string;
+  serverName: string;
   status: "current" | "outdated" | "critical";
 }
 
@@ -30,6 +31,7 @@ const mockUsers: UserData[] = [
     os: "Windows 11 Pro",
     lastUpdate: "2024-01-15",
     groupName: "IT Department",
+    serverName: "SRV-WEB-01",
     status: "current"
   },
   {
@@ -41,6 +43,7 @@ const mockUsers: UserData[] = [
     os: "Windows XP Professional",
     lastUpdate: "2023-08-20",
     groupName: "Accounting",
+    serverName: "SRV-DB-01",
     status: "critical"
   },
   {
@@ -52,6 +55,7 @@ const mockUsers: UserData[] = [
     os: "Windows 7 Enterprise",
     lastUpdate: "2023-10-05",
     groupName: "Sales",
+    serverName: "SRV-WEB-01",
     status: "outdated"
   }
 ];
@@ -61,6 +65,7 @@ export default function UserDataManagement() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterGroup, setFilterGroup] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
+  const [filterServer, setFilterServer] = useState("all");
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -85,7 +90,8 @@ export default function UserDataManagement() {
                          user.computerName.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesGroup = filterGroup === "all" || user.groupName === filterGroup;
     const matchesStatus = filterStatus === "all" || user.status === filterStatus;
-    return matchesSearch && matchesGroup && matchesStatus;
+    const matchesServer = filterServer === "all" || user.serverName === filterServer;
+    return matchesSearch && matchesGroup && matchesStatus && matchesServer;
   });
 
   const criticalUsers = users.filter(user => user.os.includes("Windows XP") || user.os.includes("Windows 7"));
@@ -101,6 +107,7 @@ export default function UserDataManagement() {
   );
 
   const groups = [...new Set(users.map(user => user.groupName))];
+  const servers = [...new Set(users.map(user => user.serverName))];
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -224,6 +231,17 @@ export default function UserDataManagement() {
                 <SelectItem value="critical">Critical</SelectItem>
               </SelectContent>
             </Select>
+            <Select value={filterServer} onValueChange={setFilterServer}>
+              <SelectTrigger className="w-[150px]">
+                <SelectValue placeholder="Filter by server" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Servers</SelectItem>
+                {servers.map(server => (
+                  <SelectItem key={server} value={server}>{server}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Users Table */}
@@ -235,6 +253,7 @@ export default function UserDataManagement() {
                   <TableHead>Computer</TableHead>
                   <TableHead>Operating System</TableHead>
                   <TableHead>Group</TableHead>
+                  <TableHead>Server</TableHead>
                   <TableHead>Last Update</TableHead>
                   <TableHead>Status</TableHead>
                 </TableRow>
@@ -264,6 +283,9 @@ export default function UserDataManagement() {
                       </span>
                     </TableCell>
                     <TableCell>{user.groupName}</TableCell>
+                    <TableCell>
+                      <span className="text-sm font-medium text-primary">{user.serverName}</span>
+                    </TableCell>
                     <TableCell>{user.lastUpdate}</TableCell>
                     <TableCell>
                       <Badge variant={getStatusVariant(user.status) as any}>
