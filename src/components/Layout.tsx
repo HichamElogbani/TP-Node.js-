@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Outlet, NavLink, useLocation } from "react-router-dom";
-import { Menu, X, Shield, Server, Users, Calendar, FileText, Monitor } from "lucide-react";
+import { motion } from "framer-motion";
+import { Menu, X, Shield, Server, Users, Calendar, FileText, Monitor, Wifi, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -16,9 +17,15 @@ const navigation: NavigationItem[] = [
   { name: "Server Management", href: "/servers", icon: Server, current: false },
   { name: "Update Scheduling", href: "/updates", icon: Calendar, current: false },
   { name: "User Data Management", href: "/users", icon: Users, current: false },
+  { name: "Unmanaged Clients", href: "/clients", icon: FileText, current: false },
+  { name: "Internet Computers", href: "/internet", icon: Wifi, current: false },
 ];
 
-export default function Layout() {
+interface LayoutProps {
+  onLogout?: () => void;
+}
+
+export default function Layout({ onLogout }: LayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
 
@@ -104,7 +111,8 @@ export default function Layout() {
               <Button variant="outline" size="sm">
                 Settings
               </Button>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" onClick={onLogout} className="gap-2">
+                <LogOut className="h-4 w-4" />
                 Logout
               </Button>
             </div>
@@ -113,9 +121,14 @@ export default function Layout() {
 
         {/* Page content */}
         <main className="flex-1">
-          <div className="p-6">
+          <motion.div 
+            className="p-6"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+          >
             <Outlet />
-          </div>
+          </motion.div>
         </main>
       </div>
     </div>
