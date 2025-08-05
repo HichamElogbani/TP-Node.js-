@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { Menu, X, Shield, Server, Users, Calendar, FileText, Monitor, Wifi, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
+
 
 interface NavigationItem {
   name: string;
@@ -25,7 +27,8 @@ interface LayoutProps {
   onLogout?: () => void;
 }
 
-export default function Layout({ onLogout }: LayoutProps) {
+export default function Layout() {
+  const { logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
 
@@ -111,7 +114,7 @@ export default function Layout({ onLogout }: LayoutProps) {
               <Button variant="outline" size="sm">
                 Settings
               </Button>
-              <Button variant="outline" size="sm" onClick={onLogout} className="gap-2">
+              <Button variant="outline" size="sm" onClick={logout} className="gap-2">
                 <LogOut className="h-4 w-4" />
                 Logout
               </Button>

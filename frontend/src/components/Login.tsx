@@ -8,13 +8,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
-
+import { useAuth } from "@/contexts/AuthContext"; // 👈 Add this
 
 interface LoginProps {
-  onLogin: (credentials: { username: string; password: string }) => void;
+  onLogin: (credentials: { token: string }) => void;
 }
 
-export default function Login({ onLogin }: LoginProps) {
+export default function Login() {
+  const { login } = useAuth(); // 👈 Call context function directly
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -45,21 +46,21 @@ export default function Login({ onLogin }: LoginProps) {
 
       const data = await response.json();
 
-      if (response.ok) {
-        localStorage.setItem("token", data.token);
-        onLogin(data);
-        navigate("/");
+      if (response.ok && data.token) {
+        login(data.token); // Send only the token to context
+        navigate("/", { replace: true }); // Redirect after login
       } else {
+        const description = data?.message || "Invalid credentials or login failed";
         toast({
-          title: "Validation Error",
-          description: "Please enter both username and password",
+          title: "Login Failed",
+          description,
           variant: "destructive",
         });
       }
     } catch (err) {
       toast({
-        title: "Validation Error",
-        description: "Server error. Please try again later.",
+        title: "Server Error",
+        description: "Could not connect to the server. Please try again later.",
         variant: "destructive",
       });
     } finally {

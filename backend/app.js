@@ -1,14 +1,25 @@
 const express = require('express');
+const dotenv = require("dotenv");
 const cors = require('cors');
-require('dotenv').config();
 
+dotenv.config();
 const app = express();
-const authRoutes = require('./routes/authRoutes');
+const port = process.env.PORT || 3001;
 
-app.use(cors());
+const authRoutes = require('./routes/authRoutes');
+const apiRoutes = require("./routes/apiRoutes");
+
+
+app.use(cors({
+  origin: 'http://localhost:8080', // your frontend address
+}));
+
 app.use(express.json());
 
 app.use('/api/auth', authRoutes);
+app.use("/api", apiRoutes);
 
-const PORT = process.env.PORT || 3001;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+app.listen(port, () => {
+  console.log(`Server running on port ${port}`);
+});
