@@ -1,19 +1,28 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Plus, Server as ServerComponent, Edit, Trash2, Eye, MoreHorizontal } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Server } from "@/types/index";
 import { useServerApi } from "@/lib/api";
 import { formatTimeAgo } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { AddServerForm } from "./AddServerForm";
+import {
+  AlertDialog,
+  AlertDialogTrigger,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogFooter,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogCancel,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog";
+
+import { toast } from "@/components/ui/use-toast";
 
 
 
@@ -57,7 +66,7 @@ import { AddServerForm } from "./AddServerForm";
 // ];
 
 export default function ServerManagement() {
-  const { fetchServers, createServer: apiCreateServer } = useServerApi();
+  const { fetchServers, createServer: apiCreateServer, updateServer: apiUpdateServer } = useServerApi();
   const [servers, setServers] = useState<Server[]>([]);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [editingServer, setEditingServer] = useState<Server | null>(null);
@@ -66,21 +75,45 @@ export default function ServerManagement() {
   const [selectedServer, setSelectedServer] = useState<Server | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const handleAddServer = async (server: Server) => {
-    try {
-      const newServer = await apiCreateServer(server);
-      setServers(prev => [...prev, newServer]); // update list if needed
-      toast({
-        title: "Server created",
-        description: `Server "${newServer.name}" was added successfully.`,
-        variant: "success", // or remove `variant` if using default
-      });
-    } catch (error) {
-      toast({
-        title: "Error creating server",
-        description: "Something went wrong. Please try again.",
-        variant: "destructive",
-      });
+  const handleAddUpdateServer = async (server: Server) => {
+    
+    if(dialogMode === "add"){
+        try {
+        const newServer = await apiCreateServer(server);
+        setServers(prev => [...prev, newServer]); // update list if needed
+        toast({
+          title: "Server created",
+          description: `Server "${newServer.name}" was added successfully.`,
+          variant: "success", // or remove `variant` if using default
+        });
+      } catch (error) {
+        toast({
+          title: "Error creating server",
+          description: "Something went wrong. Please try again.",
+          variant: "destructive",
+        });
+      }
+    }else{
+      try {
+        const updatedServer = await apiUpdateServer(server);
+        const data = await fetchServers();
+        setServers(prev =>
+          prev.map(server =>
+            server.id === updatedServer.id ? updatedServer : server
+          )
+        );
+        toast({
+          title: "Server created",
+          description: `Server "${updatedServer.name}" was updated successfully.`,
+          variant: "success", // or remove `variant` if using default
+        });
+      } catch (error) {
+        toast({
+          title: "Error updating server",
+          description: "Something went wrong. Please try again.",
+          variant: "destructive",
+        });
+      }
     }
   };
   useEffect(() => {
@@ -156,7 +189,7 @@ export default function ServerManagement() {
             <AddServerForm
               mode={dialogMode}
               server={selectedServer}
-              onAddServer={handleAddServer}
+              onAddServer={handleAddUpdateServer}
               onClose={() => setIsDialogOpen(false)}
             />
           </DialogContent>
@@ -241,9 +274,8 @@ export default function ServerManagement() {
                       <Edit className="h-4 w-4 mr-2" />
                       Edit Server
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="text-destructive">
-                      <Trash2 className="h-4 w-4 mr-2" />
-                      Delete Server
+                    <DropdownMenuItem asChild>
+                      <DeleteServerButton server={server} setServers={setServers} />
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -293,6 +325,55 @@ export default function ServerManagement() {
         ))}
       </div>
     </div>
+  );
+}
+
+function DeleteServerButton({ server, setServers }: { server: Server, setServers: React.Dispatch<React.SetStateAction<Server[]>>; }) {
+  const [open, setOpen] = React.useState(false);
+  const { deleteServer } = useServerApi();
+  const handleDelete = async () => {
+    try {
+      await deleteServer(server.id);
+      toast({
+        title: "Server deleted",
+        description: `Server "${server.name}" was deleted.`,
+        variant: "success",
+      });
+      
+      // ❗ Remove the server from the list
+      setServers(prev => prev.filter(s => s.id !== server.id));
+    } catch (error) {
+      toast({
+        title: "Error deleting server",
+        description: "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setOpen(false);
+    }
+  };
+
+  return (
+    <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialogTrigger asChild className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50">
+        <button>
+          <Trash2 className="h-4 w-4 mr-2" />
+          Delete Server
+        </button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This action cannot be undone. It will permanently delete the server: <strong>{server.name}</strong>.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 

@@ -7,5 +7,11 @@ const serverController = require('../controllers/serverController'); // ← chem
 // router.post("/servers", authMiddleware, createServer);
 router.post('/servers', authMiddleware, serverController.createServer);
 router.get('/servers', authMiddleware, serverController.getServers);
+router.delete('/servers/:id', authMiddleware, serverController.deleteServer);
+router.put('/servers/:id', authMiddleware, serverController.updateServer);
+
+router.get('/servers/updates/latest', authMiddleware, serverController.getUpdates);
+router.get('/servers/upgrades/latest', authMiddleware, serverController.getUpgrades);
+router.get('/servers/licences/latest', authMiddleware, serverController.getLicences);
 
 module.exports = router;

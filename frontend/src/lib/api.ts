@@ -24,5 +24,30 @@ export const useServerApi = () => {
     return res.data;
   };
 
-  return { fetchServers, createServer };
+  const deleteServer = async (server_id: string) => {
+    const res = await instance.delete(`/servers/${server_id}`);
+    return res.data;
+  };
+
+  const updateServer = async (server: Server) => {
+    const res = await instance.put(`/servers/${server.id}`, server);
+    return res.data;
+  };
+
+  const getServersUpdates = async () => {
+    const res = await instance.get(`/servers/updates/latest`);
+    return res.data;
+  };
+
+  const getServersUpgrades = async () => {
+    const res = await instance.get(`/servers/upgrades/latest`);
+    return res.data;
+  };
+
+  const getServersLicences = async () => {
+    const res = await instance.get(`/servers/licences/latest`);
+    return res.data;
+  };
+
+  return { fetchServers, createServer, deleteServer, updateServer, getServersUpdates, getServersUpgrades, getServersLicences };
 };

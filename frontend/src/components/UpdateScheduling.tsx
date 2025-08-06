@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Calendar, Clock, Plus, History, Server, CheckCircle, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MultiSelect } from "./ui/multiSelect";
+import { useServerApi } from "@/lib/api";
+import { Licence, Update, Upgrade } from "@/types";
 
 interface UpdateSchedule {
   id: string;
@@ -16,7 +19,7 @@ interface UpdateSchedule {
   serverName: string;
   type: "manual" | "weekly" | "monthly";
   scheduledDate: string;
-  status: "pending" | "completed" | "failed" | "scheduled";
+  status: "updated" | "outdated";
   description: string;
 }
 
@@ -37,7 +40,7 @@ const mockSchedules: UpdateSchedule[] = [
     serverName: "Web Server 01",
     type: "weekly",
     scheduledDate: "2024-01-20",
-    status: "scheduled",
+    status: "updated",
     description: "Weekly security updates"
   },
   {
@@ -46,7 +49,7 @@ const mockSchedules: UpdateSchedule[] = [
     serverName: "Database Server",
     type: "monthly",
     scheduledDate: "2024-01-25",
-    status: "pending",
+    status: "updated",
     description: "Monthly system updates"
   },
   {
@@ -55,7 +58,7 @@ const mockSchedules: UpdateSchedule[] = [
     serverName: "Mail Server",
     type: "manual",
     scheduledDate: "2024-01-18",
-    status: "completed",
+    status: "outdated",
     description: "Critical security patch"
   }
 ];
@@ -91,10 +94,28 @@ const mockHistory: UpdateHistory[] = [
 ];
 
 export default function UpdateScheduling() {
+  const [updates, setUpdates] = useState<Update[]>([]);
+  const [upgrades, setUpgrades] = useState<Upgrade[]>([]);
+  const [licences, setLicences] = useState<Licence[]>([]);
   const [schedules, setSchedules] = useState<UpdateSchedule[]>(mockSchedules);
   const [history, setHistory] = useState<UpdateHistory[]>(mockHistory);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const { getServersUpdates, getServersUpgrades, getServersLicences } = useServerApi();
 
+
+
+  useEffect(() => {
+    const loadUpdates = async () => {
+      try {
+        const data = await getServersUpdates();
+        setUpdates(data);
+      } catch (err) {
+        console.error("Failed to fetch servers", err);
+      }
+    };
+
+    loadUpdates();
+  }, []);
   const getStatusColor = (status: string) => {
     switch (status) {
       case "completed": return "bg-admin-success";
@@ -117,9 +138,8 @@ export default function UpdateScheduling() {
 
   const getTypeColor = (type: string) => {
     switch (type) {
-      case "manual": return "bg-blue-100 text-blue-800";
-      case "weekly": return "bg-green-100 text-green-800";
-      case "monthly": return "bg-purple-100 text-purple-800";
+      case "updated": return "bg-green-100 text-green-800";
+      case "outdated": return "bg-yellow-100 text-yellow-800";
       default: return "bg-gray-100 text-gray-800";
     }
   };
@@ -134,97 +154,88 @@ export default function UpdateScheduling() {
             Schedule and manage server updates with automated and manual options
           </p>
         </div>
-        
-        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-gradient-primary">
-              <Plus className="h-4 w-4 mr-2" />
-              Schedule Update
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>Schedule New Update</DialogTitle>
-              <DialogDescription>
-                Add a new update schedule for a server
-              </DialogDescription>
-            </DialogHeader>
-            <ScheduleForm onClose={() => setIsAddDialogOpen(false)} />
-          </DialogContent>
-        </Dialog>
+
+
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card className="admin-card">
           <CardContent className="p-6">
             <div className="flex items-center">
-              <Calendar className="h-8 w-8 text-primary mr-3" />
+              <Server className="h-8 w-8 text-primary mr-3" />
               <div>
                 <p className="text-2xl font-bold text-foreground">
-                  {schedules.filter(s => s.status === 'scheduled').length}
+                  {updates.length}
                 </p>
-                <p className="text-sm text-muted-foreground">Scheduled</p>
+                <p className="text-sm text-muted-foreground">Total Servers</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        
+
         <Card className="admin-card">
           <CardContent className="p-6">
             <div className="flex items-center">
               <Clock className="h-8 w-8 text-admin-warning mr-3" />
               <div>
                 <p className="text-2xl font-bold text-foreground">
-                  {schedules.filter(s => s.status === 'pending').length}
+                  {updates.filter(s => s.status === 'outdated').length}
                 </p>
-                <p className="text-sm text-muted-foreground">Pending</p>
+                <p className="text-sm text-muted-foreground">Out-dated</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        
+
         <Card className="admin-card">
           <CardContent className="p-6">
             <div className="flex items-center">
               <CheckCircle className="h-8 w-8 text-admin-success mr-3" />
               <div>
                 <p className="text-2xl font-bold text-foreground">
-                  {history.filter(h => h.status === 'completed').length}
+                  {updates.filter(s => s.status === 'updated').length}
                 </p>
-                <p className="text-sm text-muted-foreground">Completed</p>
+                <p className="text-sm text-muted-foreground">Updated</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        
-        <Card className="admin-card">
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <AlertCircle className="h-8 w-8 text-admin-danger mr-3" />
-              <div>
-                <p className="text-2xl font-bold text-foreground">
-                  {history.filter(h => h.status === 'failed').length}
-                </p>
-                <p className="text-sm text-muted-foreground">Failed</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+
       </div>
 
-      <Tabs defaultValue="schedules" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="schedules">Update Schedules</TabsTrigger>
-          <TabsTrigger value="history">Update History</TabsTrigger>
+      <Tabs defaultValue="update" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="update">Update Virus Definitions & Security Updates</TabsTrigger>
+          <TabsTrigger value="upgrade">Upgrade SEPM</TabsTrigger>
+          <TabsTrigger value="licence">Licences Management</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="schedules" className="space-y-4">
+        <TabsContent value="update" className="space-y-4">
           <Card className="admin-card">
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <Calendar className="h-5 w-5 mr-2 text-primary" />
-                Scheduled Updates
+              <CardTitle className="flex items-center justify-between">
+                <span className="flex items-center">
+                  <Calendar className="h-5 w-5 mr-2 text-primary " />
+                  Last Updates
+                </span>
+                <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="bg-gradient-primary">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Schedule Update
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-md">
+                    <DialogHeader>
+                      <DialogTitle>Schedule New Update</DialogTitle>
+                      <DialogDescription>
+                        Add a new update schedule for a server
+                      </DialogDescription>
+                    </DialogHeader>
+                    <ScheduleForm onClose={() => setIsAddDialogOpen(false)} />
+                  </DialogContent>
+                </Dialog>
               </CardTitle>
               <CardDescription>
                 Manage automated and manual update schedules
@@ -235,41 +246,73 @@ export default function UpdateScheduling() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Server</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Scheduled Date</TableHead>
-                    <TableHead>Description</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Actions</TableHead>
+                    <TableHead>Updated Date</TableHead>
+                    <TableHead>Description</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {schedules.map((schedule) => (
-                    <TableRow key={schedule.id}>
+                  {updates.map((update) => (
+                    <TableRow key={update.server_id}>
                       <TableCell>
                         <div className="flex items-center">
                           <Server className="h-4 w-4 mr-2 text-muted-foreground" />
-                          {schedule.serverName}
+                          {update.server_name}
                         </div>
                       </TableCell>
                       <TableCell>
-                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getTypeColor(schedule.type)}`}>
-                          {schedule.type}
+                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getTypeColor(update.status)}`}>
+                          {update.status}
                         </span>
                       </TableCell>
-                      <TableCell>{schedule.scheduledDate}</TableCell>
-                      <TableCell>{schedule.description}</TableCell>
+                      <TableCell>{update.date_update}</TableCell>
+                      <TableCell>{update.server_id}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="upgrade" className="space-y-4">
+          <Card className="admin-card">
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <History className="h-5 w-5 mr-2 text-primary" />
+                Update History
+              </CardTitle>
+              <CardDescription>
+                Complete history of all server updates
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Server</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Duration</TableHead>
+                    <TableHead>Description</TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {history.map((item) => (
+                    <TableRow key={item.id}>
                       <TableCell>
-                        <Badge variant={getStatusVariant(schedule.status) as any}>
-                          {schedule.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex space-x-2">
-                          <Button variant="outline" size="sm">Edit</Button>
-                          {schedule.status === 'pending' && (
-                            <Button variant="outline" size="sm">Run Now</Button>
-                          )}
+                        <div className="flex items-center">
+                          <Server className="h-4 w-4 mr-2 text-muted-foreground" />
+                          {item.serverName}
                         </div>
+                      </TableCell>
+                      <TableCell>{item.date}</TableCell>
+                      <TableCell>{item.duration}</TableCell>
+                      <TableCell>{item.description}</TableCell>
+                      <TableCell>
+                        <Badge variant={getStatusVariant(item.status) as any}>
+                          {item.status}
+                        </Badge>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -279,7 +322,7 @@ export default function UpdateScheduling() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="history" className="space-y-4">
+        <TabsContent value="licence" className="space-y-4">
           <Card className="admin-card">
             <CardHeader>
               <CardTitle className="flex items-center">
@@ -331,20 +374,20 @@ export default function UpdateScheduling() {
 }
 
 function ScheduleForm({ onClose }: { onClose: () => void }) {
+  const [selectedServers, setSelectedServers] = useState<string[]>([]);
   return (
     <form className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="server">Server</Label>
-        <Select>
-          <SelectTrigger>
-            <SelectValue placeholder="Select server" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="1">Web Server 01</SelectItem>
-            <SelectItem value="2">Database Server</SelectItem>
-            <SelectItem value="3">Mail Server</SelectItem>
-          </SelectContent>
-        </Select>
+        <MultiSelect
+          options={[
+            { label: "Server A", value: "a" },
+            { label: "Server B", value: "b" },
+            { label: "Server C", value: "c" },
+          ]}
+          selected={selectedServers}
+          onChange={setSelectedServers}
+        />
       </div>
 
       <div className="space-y-2">
