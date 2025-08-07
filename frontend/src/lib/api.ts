@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Server } from "@/types";
+import { CreateUpdate, CreateUpgrade, Server, Update } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
 
 const API_BASE = "http://10.183.0.23:3001/api";
@@ -39,6 +39,16 @@ export const useServerApi = () => {
     return res.data;
   };
 
+  const createUpdate = async (update: CreateUpdate) => {
+    const res = await instance.post(`/servers/updates`, update);
+    return res.data;
+  };
+
+  const createUpgrade = async (upgrade: CreateUpgrade) => {
+    const res = await instance.post(`/servers/upgrades`, upgrade);
+    return res.data;
+  };
+
   const getServersUpgrades = async () => {
     const res = await instance.get(`/servers/upgrades/latest`);
     return res.data;
@@ -49,5 +59,15 @@ export const useServerApi = () => {
     return res.data;
   };
 
-  return { fetchServers, createServer, deleteServer, updateServer, getServersUpdates, getServersUpgrades, getServersLicences };
+  return {
+    fetchServers, 
+    createServer, 
+    deleteServer, 
+    updateServer, 
+    getServersUpdates, 
+    getServersUpgrades, 
+    getServersLicences, 
+    createUpdate,
+    createUpgrade
+  };
 };

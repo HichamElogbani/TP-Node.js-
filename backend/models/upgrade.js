@@ -1,4 +1,7 @@
-const db = require('./db');
+const knex = require('knex');
+const config = require('../knexfile'); // adjust path if needed
+const environment = process.env.NODE_ENV || 'development';
+const db = knex(config[environment]);
 
 const Upgrade = {
   async create(data) {
@@ -10,9 +13,14 @@ const Upgrade = {
       .select(
         's.id as server_id',
         's.name as server_name',
-        's.ip as server_ip',
         'u.version',
         'u.created_at',
+        db.raw(`
+          CASE 
+            WHEN u.version = '14.3' THEN 'Last Version'
+            ELSE 'Old Version'
+          END as status
+        `)
       )
       .from('servers as s')
       .leftJoin(

@@ -14,8 +14,10 @@ exports.createServer = async (req, res) => {
       os,
       status,
       last_update,
+      vm_ip_address,
       vm_username,
       vm_password,
+      av_ip_address,
       av_username,
       av_password,
     } = req.body;
@@ -27,13 +29,15 @@ exports.createServer = async (req, res) => {
       disk,
       processor,
       os,
-      status, 
+      status,
       last_update: new Date(),
+      vm_ip_address,
       vm_username,
       vm_password,
+      av_ip_address,
       av_username,
       av_password,
-      
+
     };
 
 
@@ -75,8 +79,10 @@ exports.updateServer = async (req, res) => {
       os,
       status,
       last_update,
+      vm_ip_address,
       vm_username,
       vm_password,
+      av_ip_address,
       av_username,
       av_password,
     } = req.body;
@@ -87,13 +93,15 @@ exports.updateServer = async (req, res) => {
       disk,
       processor,
       os,
-      status, 
+      status,
       last_update: new Date(),
+      vm_ip_address,
       vm_username,
       vm_password,
+      av_ip_address,
       av_username,
       av_password,
-      
+
     };
 
 
@@ -105,30 +113,67 @@ exports.updateServer = async (req, res) => {
   }
 };
 
+
 exports.createUpdate = async (req, res) => {
   try {
-    const { server_id, date_update, ips_updated, virus_updated, sonar_updated } = req.body;
-    const update = await Update.create({
-      server_id,
-      date_update,
-      ips_updated,
-      virus_updated,
-      sonar_updated
-    });
-    res.status(201).json(update[0]);
+    const {
+      scheduled_date,
+      virus_date,
+      ips_date,
+      sonar_date,
+      description,
+      server_ids
+    } = req.body;
+
+    // Create one update per server_id
+    const updates = await Promise.all(
+      server_ids.map(server_id =>
+        Update.create({
+          server_id,
+          date_update: scheduled_date,
+          virus_updated: virus_date,
+          ips_updated: ips_date,
+          sonar_updated: sonar_date,
+          description: description
+        })
+      )
+    );
+
+    // Flatten and return the inserted rows
+    const inserted = updates.flat(); // each Update.create returns an array
+
+    res.status(201).json(inserted);
   } catch (error) {
-    console.error('Error creating update:', error);
+    console.error('Error creating updates:', error);
     res.status(500).json({ message: 'Internal server error' });
   }
 };
 
 exports.createUpgrade = async (req, res) => {
   try {
-    const { server_id, version } = req.body;
-    const upgrade = await Upgrade.create({ server_id, version });
-    res.status(201).json(upgrade[0]);
+    const {
+      created_at,
+      version,
+      server_ids
+    } = req.body;
+
+    // Create one update per server_id
+    const upgrades = await Promise.all(
+      server_ids.map(server_id =>
+        Upgrade.create({
+          server_id,
+          created_at: created_at,
+          version: version
+        })
+      )
+    );
+
+    // Flatten and return the inserted rows
+    const inserted = upgrades.flat(); // each Update.create returns an array
+
+    res.status(201).json(inserted);
   } catch (error) {
-    console.error('Error creating upgrade:', error);
+    console.error('Error creating updates:', error);
     res.status(500).json({ message: 'Internal server error' });
   }
 };

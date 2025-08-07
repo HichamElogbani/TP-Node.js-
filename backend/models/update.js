@@ -13,11 +13,17 @@ const Update = {
       .select(
         's.id as server_id',
         's.name as server_name',
-        's.os as server_ip',
         'u.date_update',
         'u.ips_updated',
         'u.virus_updated',
-        'u.sonar_updated'
+        'u.sonar_updated',
+        'u.description',
+        db.raw(`
+        CASE 
+          WHEN u.date_update < NOW() - INTERVAL '7 days' THEN 'outdated'
+          ELSE 'updated'
+        END as status
+      `)
       )
       .from('servers as s')
       .leftJoin(
@@ -32,6 +38,7 @@ const Update = {
       )
       .where('u.row_num', 1);
   }
+
 };
 
 module.exports = Update;

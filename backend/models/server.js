@@ -2,6 +2,7 @@ const db = require('../db/knex');
 
 const Server = {
   async create(data) {
+    console.log(data)
     return await db('servers').insert(data).returning('*');
   },
 

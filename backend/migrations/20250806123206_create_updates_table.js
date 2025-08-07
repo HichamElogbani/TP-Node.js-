@@ -3,9 +3,10 @@ exports.up = function(knex) {
     table.increments('id').primary();
     table.string('server_id').unsigned().references('id').inTable('servers').onDelete('CASCADE');
     table.date('date_update').notNullable();
-    table.boolean('ips_updated').defaultTo(false);
-    table.boolean('virus_updated').defaultTo(false);
-    table.boolean('sonar_updated').defaultTo(false);
+    table.date('ips_updated').nullable();
+    table.date('virus_updated').nullable();
+    table.date('sonar_updated').nullable();
+    table.text('description').nullable();
   });
 };
 

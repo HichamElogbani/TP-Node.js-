@@ -21,55 +21,11 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
-
 import { toast } from "@/components/ui/use-toast";
-
-
-
-// const mockServers: Server[] = [
-//   {
-//     id: "1",
-//     name: "Web Server 01",
-//     ram: "16GB",
-//     disk: "500GB SSD",
-//     processor: "Intel Xeon E5-2690",
-//     os: "Windows Server 2022",
-//     status: "online",
-//     lastUpdate: "2 hours ago",
-//     vmCredentials: { username: "admin", password: "••••••••" },
-//     antivirusCredentials: { username: "avadmin", password: "••••••••" }
-//   },
-//   {
-//     id: "2",
-//     name: "Database Server",
-//     ram: "32GB",
-//     disk: "1TB NVMe",
-//     processor: "AMD EPYC 7542",
-//     os: "Ubuntu 22.04 LTS",
-//     status: "online",
-//     lastUpdate: "1 day ago",
-//     vmCredentials: { username: "root", password: "••••••••" },
-//     antivirusCredentials: { username: "avuser", password: "••••••••" }
-//   },
-//   {
-//     id: "3",
-//     name: "Mail Server",
-//     ram: "8GB",
-//     disk: "250GB SSD",
-//     processor: "Intel Core i7-9700",
-//     os: "Windows Server 2019",
-//     status: "maintenance",
-//     lastUpdate: "3 days ago",
-//     vmCredentials: { username: "administrator", password: "••••••••" },
-//     antivirusCredentials: { username: "avadmin", password: "••••••••" }
-//   }
-// ];
 
 export default function ServerManagement() {
   const { fetchServers, createServer: apiCreateServer, updateServer: apiUpdateServer } = useServerApi();
   const [servers, setServers] = useState<Server[]>([]);
-  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [editingServer, setEditingServer] = useState<Server | null>(null);
   const { toast } = useToast();
   const [dialogMode, setDialogMode] = useState<"add" | "edit" | "view">("add");
   const [selectedServer, setSelectedServer] = useState<Server | null>(null);

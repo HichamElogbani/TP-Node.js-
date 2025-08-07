@@ -7,8 +7,10 @@ export interface Server {
     os: string;
     status: string;
     last_update: string;
+    vm_ip_address: string;
     vm_username: string;
     vm_password: string;
+    av_ip_address: string;
     av_username: string;
     av_password: string;
 }
@@ -24,14 +26,27 @@ export interface Update {
     status: string
 }
 
+export interface CreateUpdate { 
+    server_ids: string[]; 
+    scheduled_date: string; 
+    virus_date: string; 
+    ips_date: string; 
+    sonar_date: string; 
+    description: string; 
+}
+
+export interface CreateUpgrade { 
+    server_ids: string[]; 
+    version: string,
+    created_at: string,
+}
+
 export interface Upgrade {
     server_id: string,
     server_name: string,
-    server_ip: string,
-    date_update: string,
-    ips_updated: string,
-    virus_updated: string,
-    sonar_updated: string
+    version: string,
+    created_at: string,
+    status: "Last Version" | "Old Version"
 }
 
 export interface Licence {

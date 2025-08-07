@@ -28,8 +28,10 @@ export function AddServerForm({ mode, server, onClose, onAddServer }: Props) {
     os: "",
     status: "",
     last_update: "just now",
+    vm_ip_address: "",
     vm_username: "",
     vm_password: "",
+    av_ip_address: "",
     av_username: "",
     av_password: "",
   });
@@ -160,6 +162,20 @@ export function AddServerForm({ mode, server, onClose, onAddServer }: Props) {
         <h3 className="text-lg font-semibold">VM Credentials</h3>
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
+            <Label htmlFor="vm_ip_address">IP Address</Label>
+            <Input
+              name="vm_ip_address"
+              id="vm_ip_address"
+              value={formData.vm_ip_address}
+              onChange={handleChange}
+              placeholder="192.168.1.1"
+              required
+              disabled={disabled}
+            />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
             <Label htmlFor="vm_username">Username</Label>
             <Input
               name="vm_username"
@@ -189,6 +205,20 @@ export function AddServerForm({ mode, server, onClose, onAddServer }: Props) {
 
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Antivirus Credentials</h3>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="av_ip_address">IP Address</Label>
+            <Input
+              name="av_ip_address"
+              id="av_ip_address"
+              value={formData.av_ip_address}
+              onChange={handleChange}
+              placeholder="192.168.1.1"
+              required
+              disabled={disabled}
+            />
+          </div>
+        </div>
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor="av_username">Username</Label>

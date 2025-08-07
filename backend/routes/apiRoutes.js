@@ -11,7 +11,9 @@ router.delete('/servers/:id', authMiddleware, serverController.deleteServer);
 router.put('/servers/:id', authMiddleware, serverController.updateServer);
 
 router.get('/servers/updates/latest', authMiddleware, serverController.getUpdates);
+router.post('/servers/updates', authMiddleware, serverController.createUpdate);
 router.get('/servers/upgrades/latest', authMiddleware, serverController.getUpgrades);
+router.post('/servers/upgrades', authMiddleware, serverController.createUpgrade);
 router.get('/servers/licences/latest', authMiddleware, serverController.getLicences);
 
 module.exports = router;
