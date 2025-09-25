@@ -1,50 +1,56 @@
 // Update with your config settings.
-require('dotenv').config();
+
 /**
  * @type { Object.<string, import("knex").Knex.Config> }
  */
 module.exports = {
 
   development: {
-    client: 'pg',
+    client: 'postgresql',
     connection: {
-      host: process.env.DB_HOST || '127.0.0.1',
-      port: process.env.DB_PORT || 5432,
-      user: process.env.DB_USER || 'postgres',
-      password: process.env.DB_PASSWORD || '',
-      database: process.env.DB_NAME || 'dev_db',
+      database: 'antivirus_db',
+      user:     'postgres',
+      password: 'yourpassword'
+    },
+    pool: {
+      min: 2,
+      max: 10
     },
     migrations: {
-      directory: './migrations',
-    },
-  }, 
+      tableName: 'knex_migrations'
+    }
+  },
 
   staging: {
-    client: 'pg',
+    client: 'postgresql',
     connection: {
-      host: process.env.DB_HOST || '127.0.0.1',
-      port: process.env.DB_PORT || 5432,
-      user: process.env.DB_USER || 'postgres',
-      password: process.env.DB_PASSWORD || '',
-      database: process.env.DB_NAME || 'dev_db',
+      database: 'antivirus_db',
+      user:     'postgres',
+      password: 'yourpassword'
+    },
+    pool: {
+      min: 2,
+      max: 10
     },
     migrations: {
-      directory: './migrations',
-    },
+      tableName: 'knex_migrations'
+    }
   },
 
   production: {
-    client: 'pg',
+    client: 'postgresql',
     connection: {
-      host: process.env.DB_HOST || '127.0.0.1',
-      port: process.env.DB_PORT || 5432,
-      user: process.env.DB_USER || 'postgres',
-      password: process.env.DB_PASSWORD || '',
-      database: process.env.DB_NAME || 'dev_db',
+      database: 'my_db',
+      user:     'username',
+      password: 'password'
+    },
+    pool: {
+      min: 2,
+      max: 10
     },
     migrations: {
-      directory: './migrations',
-    },
-  },
+      tableName: 'knex_migrations'
+    }
+  }
 
 };

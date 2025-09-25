@@ -2,7 +2,7 @@ import axios from "axios";
 import { CreateUpdate, CreateUpgrade, Server, Update } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
 
-const API_BASE = "http://10.183.0.23:3001/api";
+const API_BASE = "http://localhost:3001/api";
 
 export const useServerApi = () => {
   const { token } = useAuth();

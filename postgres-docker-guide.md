@@ -10,7 +10,7 @@ This guide helps you connect to a PostgreSQL container, list databases and table
 If your PostgreSQL container is named `postgres`, run:
 
 ```bash
-docker exec -it postgres psql -U postgres
+docker exec -it postgres-db psql -U postgres
 ```
 
 - Replace `postgres` with your container name if different.
