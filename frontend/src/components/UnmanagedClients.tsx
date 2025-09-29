@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { Plus, Upload, Download, Search, Calendar, MapPin, Settings } from "lucide-react";
+import { Plus, FileText, Download, Search, Calendar, MapPin, Settings, History, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,6 +20,14 @@ interface UnmanagedClient {
   lastUpdate: string;
   nextScheduled: string;
   status: "up-to-date" | "pending" | "overdue";
+  updateHistory?: UpdateHistoryEntry[];
+}
+
+interface UpdateHistoryEntry {
+  id: string;
+  date: string;
+  status: "completed" | "failed";
+  description: string;
 }
 
 const mockClients: UnmanagedClient[] = [
@@ -61,6 +69,10 @@ export default function UnmanagedClients() {
   const [filterService, setFilterService] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isScheduleDialogOpen, setIsScheduleDialogOpen] = useState(false);
+  const [selectedClient, setSelectedClient] = useState<UnmanagedClient | null>(null);
+  const [scheduleDate, setScheduleDate] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [newClient, setNewClient] = useState({
     computerName: "",
     deskNumber: "",
@@ -94,7 +106,8 @@ export default function UnmanagedClients() {
       id: Date.now().toString(),
       ...newClient,
       lastUpdate: "Never",
-      status: "pending"
+      status: "pending",
+      updateHistory: []
     };
     setClients([...clients, client]);
     setNewClient({
@@ -105,6 +118,110 @@ export default function UnmanagedClients() {
       nextScheduled: ""
     });
     setIsAddDialogOpen(false);
+  };
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && file.type === "text/plain") {
+      const serviceName = file.name.replace(/\.[^/.]+$/, ""); // Remove file extension
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = e.target?.result as string;
+        const lines = content.split('\n').filter(line => line.trim());
+        
+        const newClients: UnmanagedClient[] = lines.map((line, index) => ({
+          id: `${Date.now()}-${index}`,
+          computerName: line.trim(),
+          deskNumber: `AUTO-${index + 1}`,
+          serviceName: serviceName,
+          location: "Imported Location",
+          lastUpdate: "Never",
+          nextScheduled: "",
+          status: "pending" as const,
+          updateHistory: []
+        }));
+        
+        setClients([...clients, ...newClients]);
+      };
+      reader.readAsText(file);
+    }
+    // Reset file input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleScheduleUpdate = (client: UnmanagedClient) => {
+    setSelectedClient(client);
+    setScheduleDate("");
+    setIsScheduleDialogOpen(true);
+  };
+
+  const handleSaveSchedule = () => {
+    if (selectedClient && scheduleDate) {
+      setClients(clients.map(client => 
+        client.id === selectedClient.id 
+          ? { ...client, nextScheduled: scheduleDate }
+          : client
+      ));
+      setIsScheduleDialogOpen(false);
+      setSelectedClient(null);
+      setScheduleDate("");
+    }
+  };
+
+  const handleViewHistory = (client: UnmanagedClient) => {
+    const historyWindow = window.open('', '_blank', 'width=800,height=600');
+    if (historyWindow) {
+      historyWindow.document.write(`
+        <html>
+          <head>
+            <title>Update History - ${client.computerName}</title>
+            <style>
+              body { font-family: Arial, sans-serif; margin: 20px; }
+              .header { border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
+              .client-info { background: #f5f5f5; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+              .history-item { border: 1px solid #ddd; margin: 10px 0; padding: 15px; border-radius: 5px; }
+              .completed { border-left: 4px solid #22c55e; }
+              .failed { border-left: 4px solid #ef4444; }
+              .status { font-weight: bold; text-transform: uppercase; }
+              .no-history { text-align: center; color: #666; font-style: italic; }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <h1>Update History Report</h1>
+              <p>Generated on: ${new Date().toLocaleDateString()}</p>
+            </div>
+            <div class="client-info">
+              <h2>Client Information</h2>
+              <p><strong>Computer Name:</strong> ${client.computerName}</p>
+              <p><strong>Desk Number:</strong> ${client.deskNumber}</p>
+              <p><strong>Service:</strong> ${client.serviceName}</p>
+              <p><strong>Location:</strong> ${client.location}</p>
+              <p><strong>Current Status:</strong> ${client.status}</p>
+              <p><strong>Last Update:</strong> ${client.lastUpdate}</p>
+              <p><strong>Next Scheduled:</strong> ${client.nextScheduled || 'Not scheduled'}</p>
+            </div>
+            <div class="history">
+              <h2>Update History</h2>
+              ${client.updateHistory && client.updateHistory.length > 0 
+                ? client.updateHistory.map(entry => `
+                  <div class="history-item ${entry.status}">
+                    <p><strong>Date:</strong> ${entry.date}</p>
+                    <p><strong>Status:</strong> <span class="status">${entry.status}</span></p>
+                    <p><strong>Description:</strong> ${entry.description}</p>
+                  </div>
+                `).join('')
+                : '<div class="no-history">No update history available for this client.</div>'
+              }
+            </div>
+          </body>
+        </html>
+      `);
+      historyWindow.document.close();
+      historyWindow.print();
+    }
   };
 
   return (
@@ -121,9 +238,16 @@ export default function UnmanagedClients() {
           <p className="text-muted-foreground mt-1">Manage computers that require manual updates</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" className="gap-2">
-            <Upload className="h-4 w-4" />
-            Import CSV
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileUpload}
+            accept=".txt"
+            style={{ display: 'none' }}
+          />
+          <Button variant="outline" className="gap-2" onClick={() => fileInputRef.current?.click()}>
+            <FileText className="h-4 w-4" />
+            Upload Text File
           </Button>
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
@@ -188,6 +312,37 @@ export default function UnmanagedClients() {
                 <Button onClick={handleAddClient} className="w-full">
                   Add Client
                 </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          {/* Schedule Update Dialog */}
+          <Dialog open={isScheduleDialogOpen} onOpenChange={setIsScheduleDialogOpen}>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Schedule Update</DialogTitle>
+                <DialogDescription>
+                  Set the update date for {selectedClient?.computerName}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="scheduleDate">Update Date</Label>
+                  <Input
+                    id="scheduleDate"
+                    type="date"
+                    value={scheduleDate}
+                    onChange={(e) => setScheduleDate(e.target.value)}
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={() => setIsScheduleDialogOpen(false)} className="flex-1">
+                    Cancel
+                  </Button>
+                  <Button onClick={handleSaveSchedule} className="flex-1">
+                    Save Schedule
+                  </Button>
+                </div>
               </div>
             </DialogContent>
           </Dialog>
@@ -341,10 +496,22 @@ export default function UnmanagedClients() {
                     </TableCell>
                     <TableCell>
                       <div className="flex gap-2">
-                        <Button variant="outline" size="sm">
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => handleScheduleUpdate(client)}
+                          className="gap-1"
+                        >
+                          <Clock className="h-3 w-3" />
                           Schedule
                         </Button>
-                        <Button variant="outline" size="sm">
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => handleViewHistory(client)}
+                          className="gap-1"
+                        >
+                          <History className="h-3 w-3" />
                           History
                         </Button>
                       </div>

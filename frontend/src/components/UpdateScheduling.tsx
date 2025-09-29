@@ -132,6 +132,18 @@ export default function UpdateScheduling() {
     loadUpgrades();
   };
 
+  const handleDeleteUpdate = (serverId: string) => {
+    setUpdates(updates.filter(update => update.server_id !== serverId));
+  };
+
+  const handleDeleteUpgrade = (serverId: string) => {
+    setUpgrades(upgrades.filter(upgrade => upgrade.server_id !== serverId));
+  };
+
+  const handleDeleteLicense = (id: string) => {
+    setHistory(history.filter(item => item.id !== id));
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case "completed": return "bg-admin-success";
@@ -259,13 +271,14 @@ export default function UpdateScheduling() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Server</TableHead>
+                  <TableHead>Server</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Updated Date</TableHead>
                     <TableHead>Virus Update</TableHead>
                     <TableHead>IPS Update</TableHead>
                     <TableHead>Sonar Update</TableHead>
                     <TableHead>Description</TableHead>
+                    <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -287,6 +300,15 @@ export default function UpdateScheduling() {
                       <TableCell>{new Date(update.virus_updated).toLocaleDateString("fr-FR")}</TableCell>
                       <TableCell>{new Date(update.sonar_updated).toLocaleDateString("fr-FR")}</TableCell>
                       <TableCell>{update.description}</TableCell>
+                      <TableCell>
+                        <Button 
+                          variant="destructive" 
+                          size="sm"
+                          onClick={() => handleDeleteUpdate(update.server_id)}
+                        >
+                          Delete
+                        </Button>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -333,6 +355,7 @@ export default function UpdateScheduling() {
                     <TableHead>Version</TableHead>
                     <TableHead>Date of upgrade</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -350,6 +373,15 @@ export default function UpdateScheduling() {
                         <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusVariant(item.status)}`}>
                           {item.status}
                         </span>
+                      </TableCell>
+                      <TableCell>
+                        <Button 
+                          variant="destructive" 
+                          size="sm"
+                          onClick={() => handleDeleteUpgrade(item.server_id)}
+                        >
+                          Delete
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -379,6 +411,7 @@ export default function UpdateScheduling() {
                     <TableHead>Duration</TableHead>
                     <TableHead>Description</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -397,6 +430,15 @@ export default function UpdateScheduling() {
                         <Badge variant={getStatusVariant(item.status) as any}>
                           {item.status}
                         </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Button 
+                          variant="destructive" 
+                          size="sm"
+                          onClick={() => handleDeleteLicense(item.id)}
+                        >
+                          Delete
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
