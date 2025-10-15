@@ -4,23 +4,46 @@ const Upgrade = require('../models/upgrade');
 const Client = require('../models/client');
 const parseClientReport =require('../utils/parseClientReport')
 const fs = require("fs");
+const crypto = require('crypto');
+const chardet =require('chardet');
+const iconv =require('iconv-lite');
+
+function readFileWithEncoding(filePath) {
+  // Detect encoding
+  const detected = chardet.detectFileSync(filePath);
+  console.log('Detected encoding:', detected);
+
+  // Read raw bytes
+  const buffer = fs.readFileSync(filePath);
+
+  // Decode correctly
+  const content = iconv.decode(buffer, detected || 'utf-8');
+
+  // Optional cleanup
+  const cleaned = content
+    .replace(/\uFEFF/g, '')   // remove BOM
+    .replace(/\u00A0/g, ' ')  // replace non-breaking spaces
+    .replace(/\r/g, '\n');    // normalize newlines
+
+  return cleaned;
+}
 
 exports.uploadClient = async (req, res) => {
    try {
-    console.log(req);
     const filePath = req.file.path;
-    const content = fs.readFileSync(filePath, "utf-8");
+    const buffer = fs.readFileSync(filePath);
+    const content = buffer.toString('utf16le');
 
-    const { operatingSystem, cpu, memory, drives } = parseClientReport(content);
+    const { computerName, operatingSystem, processor, ram, drives } = parseClientReport(content);
 
     // Example file name: service-desknumber-01.txt
     const nameParts = req.file.originalname.replace(".txt", "").split("-");
     const serviceName = nameParts[0];
-    const deskNumber = nameParts.slice(1).join("-");
+    const deskNumber = nameParts[1];
 
     const newClient = {
       id: crypto.randomUUID(),
-      computerName: serviceName,
+      computerName,
       deskNumber,
       serviceName,
       location: null,
@@ -28,8 +51,8 @@ exports.uploadClient = async (req, res) => {
       server_id: null,
       ipAddress: null,
       operatingSystem,
-      cpu,
-      ramTotalMB: memory,
+      processor,
+      ramTotalMB: ram,
       diskTotalGB: drives,
       lastUpdate: null,
     };
@@ -43,7 +66,6 @@ exports.uploadClient = async (req, res) => {
     res.status(500).json({ error: "Error processing file" });
   }
 };
-
 exports.getServers = async (req, res) => {
   try {
     const servers = await Server.getAll();

@@ -1,49 +1,49 @@
 // utils/parseClientReport.js
 function parseClientReport(content) {
-  const lines = content.split("\n");
+  console.log('azaz', content.includes('User') );
+  const lines = content.split(/\r?\n/).map((l) => l.trim());
+  let computerName = null, os = null, processor = null, ram = null, drives = null;
+  for (let index = 0; index < lines.length; index++) {
+    if (lines[index].includes('User') && lines[index+1].startsWith('----') ){
+      computerName = lines[index+2].split("Name:")[1];
+      console.log("computerName", computerName);
+    }
 
-  const extractSection = (title) => {
-    const start = lines.findIndex((l) => l.trim().startsWith(title));
-    if (start === -1) return null;
+    if (String(lines[index]).startsWith('Operating System') && String(lines[index+1]).startsWith('----') ){
+      os = lines[index+2] + lines[index+3];
+      console.log("os", os);
+    }
 
-    const nextSeparator = lines.slice(start + 1).findIndex((l) => l.trim() === "");
-    const end = nextSeparator === -1 ? lines.length : start + 1 + nextSeparator;
+    if (String(lines[index]).startsWith('Computer') && String(lines[index+1]).startsWith('----') ){
+      processor = lines[index+3];
+      console.log("processor", processor);
+    }
 
-    return lines.slice(start + 1, end).join("\n").trim();
+    if (String(lines[index]).startsWith('Memory') && String(lines[index+1]).startsWith('----') ){
+      ram = lines[index+2];
+      console.log("ram", ram);
+    }
+
+    if (String(lines[index]).startsWith("Drive Space") && String(lines[index+1]).startsWith("----") ){
+      drives = lines[index+2] + " | " + lines[index+3] + " | " + lines[index+4];
+      console.log("drives", drives);
+    }
+    
+  }
+  // Try to extract computer name if available in filename or inside file
+  
+    console.log("computerName",computerName)
+    console.log("processor",processor)
+    console.log("ram",ram)
+    console.log("drives",drives)
+    console.log("operatingSystem", os)
+
+  return {
+    computerName,
+    processor,
+    ram,
+    drives,
+    operatingSystem: os,
   };
-
-  // Extract key sections
-  const operatingSystemSection = extractSection("Operating System");
-  const computerSection = extractSection("Computer");
-  const memorySection = extractSection("Memory");
-  const drivesSection = extractSection("Drive Space");
-
-  // Clean and parse info
-  const operatingSystem = operatingSystemSection
-    ?.split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .join(" | ");
-
-  const cpu = computerSection
-    ?.split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .join(" | ");
-
-  const memory = memorySection
-    ?.split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .join(" | ");
-
-  const drives = drivesSection
-    ?.split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .join(" | ");
-
-  return { operatingSystem, cpu, memory, drives };
 }
-
 module.exports = parseClientReport;

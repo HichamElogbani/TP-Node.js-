@@ -12,12 +12,11 @@ exports.up = function(knex) {
         table.string("server_id").nullable();
         table.string("ipAddress").nullable();
         table.string("operatingSystem").nullable();
-        table.string("cpu").nullable();
-        table.integer("processors").nullable();
-        table.integer("ramTotalMB").nullable();
-        table.integer("ramAvailableMB").nullable();
-        table.decimal("diskTotalGB", 10, 2).nullable();
-        table.decimal("diskFreeGB", 10, 2).nullable();
+        table.string("processor").nullable();
+        table.string("ramTotalMB").nullable();
+        table.string("ramAvailableMB").nullable();
+        table.string("diskTotalGB").nullable();
+        table.string("diskFreeGB").nullable();
         table.string("status").notNullable().defaultTo("pending");
         table.timestamp("lastUpdate").nullable();
         table.timestamps(true, true); // created_at and updated_at
