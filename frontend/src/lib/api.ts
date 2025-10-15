@@ -1,5 +1,5 @@
 import axios from "axios";
-import { CreateUpdate, CreateUpgrade, Server, Update } from "@/types";
+import { CreateUpdate, CreateUpgrade, Server, UnmanagedClient, Update } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
 
 const API_BASE = "http://localhost:3001/api";
@@ -59,6 +59,15 @@ export const useServerApi = () => {
     return res.data;
   };
 
+  const uploadFileTXT = async (formData: FormData) => {
+    const res = await instance.post<{ clients: UnmanagedClient[] }>("/upload/unmanaged", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+    return res;
+  };
+
   return {
     fetchServers, 
     createServer, 
@@ -68,6 +77,7 @@ export const useServerApi = () => {
     getServersUpgrades, 
     getServersLicences, 
     createUpdate,
-    createUpgrade
+    createUpgrade,
+    uploadFileTXT
   };
 };

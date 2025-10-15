@@ -58,3 +58,22 @@ export interface Licence {
     virus_updated: string,
     sonar_updated: string
 }
+
+export interface UnmanagedClient {
+  id: string;
+  computerName: string;
+  deskNumber: string;
+  serviceName: string;
+  location: string;
+  lastUpdate: string;
+  nextScheduled: string;
+  status: "up-to-date" | "pending" | "overdue";
+  updateHistory?: UpdateHistoryEntry[];
+}
+
+interface UpdateHistoryEntry {
+  id: string;
+  date: string;
+  status: "completed" | "failed";
+  description: string;
+}

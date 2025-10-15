@@ -10,25 +10,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useServerApi } from "@/lib/api";
+import { UnmanagedClient } from "@/types";
 
-interface UnmanagedClient {
-  id: string;
-  computerName: string;
-  deskNumber: string;
-  serviceName: string;
-  location: string;
-  lastUpdate: string;
-  nextScheduled: string;
-  status: "up-to-date" | "pending" | "overdue";
-  updateHistory?: UpdateHistoryEntry[];
-}
-
-interface UpdateHistoryEntry {
-  id: string;
-  date: string;
-  status: "completed" | "failed";
-  description: string;
-}
 
 const mockClients: UnmanagedClient[] = [
   {
@@ -80,6 +64,7 @@ export default function UnmanagedClients() {
     location: "",
     nextScheduled: ""
   });
+  const { uploadFileTXT } = useServerApi();
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -92,8 +77,8 @@ export default function UnmanagedClients() {
 
   const filteredClients = clients.filter(client => {
     const matchesSearch = client.computerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         client.deskNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         client.location.toLowerCase().includes(searchTerm.toLowerCase());
+      client.deskNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      client.location.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesService = filterService === "all" || client.serviceName === filterService;
     const matchesStatus = filterStatus === "all" || client.status === filterStatus;
     return matchesSearch && matchesService && matchesStatus;
@@ -120,36 +105,35 @@ export default function UnmanagedClients() {
     setIsAddDialogOpen(false);
   };
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file && file.type === "text/plain") {
-      const serviceName = file.name.replace(/\.[^/.]+$/, ""); // Remove file extension
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const content = e.target?.result as string;
-        const lines = content.split('\n').filter(line => line.trim());
-        
-        const newClients: UnmanagedClient[] = lines.map((line, index) => ({
-          id: `${Date.now()}-${index}`,
-          computerName: line.trim(),
-          deskNumber: `AUTO-${index + 1}`,
-          serviceName: serviceName,
-          location: "Imported Location",
-          lastUpdate: "Never",
-          nextScheduled: "",
-          status: "pending" as const,
-          updateHistory: []
-        }));
-        
-        setClients([...clients, ...newClients]);
-      };
-      reader.readAsText(file);
-    }
-    // Reset file input
+    if (!file) return;
+
+    // Reset input immediately
     if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      fileInputRef.current.value = "";
+    }
+
+    // Prepare form data
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      // Send file to backend API
+      
+      const response = await uploadFileTXT(formData);
+
+      // If backend returns clients, merge them with existing state
+      if (response.data?.clients) {
+        setClients((prev) => [...prev, ...response.data.clients]);
+      }
+
+      console.log("✅ File uploaded successfully:", response.data);
+    } catch (error: any) {
+      console.error("❌ Error uploading file:", error.message || error);
     }
   };
+
 
   const handleScheduleUpdate = (client: UnmanagedClient) => {
     setSelectedClient(client);
@@ -159,8 +143,8 @@ export default function UnmanagedClients() {
 
   const handleSaveSchedule = () => {
     if (selectedClient && scheduleDate) {
-      setClients(clients.map(client => 
-        client.id === selectedClient.id 
+      setClients(clients.map(client =>
+        client.id === selectedClient.id
           ? { ...client, nextScheduled: scheduleDate }
           : client
       ));
@@ -205,16 +189,16 @@ export default function UnmanagedClients() {
             </div>
             <div class="history">
               <h2>Update History</h2>
-              ${client.updateHistory && client.updateHistory.length > 0 
-                ? client.updateHistory.map(entry => `
+              ${client.updateHistory && client.updateHistory.length > 0
+          ? client.updateHistory.map(entry => `
                   <div class="history-item ${entry.status}">
                     <p><strong>Date:</strong> ${entry.date}</p>
                     <p><strong>Status:</strong> <span class="status">${entry.status}</span></p>
                     <p><strong>Description:</strong> ${entry.description}</p>
                   </div>
                 `).join('')
-                : '<div class="no-history">No update history available for this client.</div>'
-              }
+          : '<div class="no-history">No update history available for this client.</div>'
+        }
             </div>
           </body>
         </html>
@@ -496,8 +480,8 @@ export default function UnmanagedClients() {
                     </TableCell>
                     <TableCell>
                       <div className="flex gap-2">
-                        <Button 
-                          variant="outline" 
+                        <Button
+                          variant="outline"
                           size="sm"
                           onClick={() => handleScheduleUpdate(client)}
                           className="gap-1"
@@ -505,8 +489,8 @@ export default function UnmanagedClients() {
                           <Clock className="h-3 w-3" />
                           Schedule
                         </Button>
-                        <Button 
-                          variant="outline" 
+                        <Button
+                          variant="outline"
                           size="sm"
                           onClick={() => handleViewHistory(client)}
                           className="gap-1"
